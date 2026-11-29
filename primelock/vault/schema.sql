@@ -50,6 +50,7 @@ END;
 
 CREATE TABLE IF NOT EXISTS "settings" (
     "id" PRIMARY KEY CHECK("id" = 1),
+    "vault_name" TEXT NOT NULL DEFAULT 'My Vault',
     "theme" TEXT NOT NULL DEFAULT 'dark'
 );
 

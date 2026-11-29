@@ -3,15 +3,26 @@ from pathlib import Path
 import json
 import zipfile
 from tempfile import TemporaryDirectory
-import vault_validation
+from primelock.vault import vault_validation
 import os
-from constants import VaultManifest
+from primelock.constants import VaultManifest, INVALID_CHARS
+from primelock.exceptions import InvalidNameError
+
+def check_filename(name: str) -> bool:
+    name = name.strip()
+    if any(char in name for char in INVALID_CHARS) or \
+        not name or \
+        name in (".", ".."):
+        return False
+    return True
 
 def create_vault(db_key: bytes, str_vault_path: str, manifest: VaultManifest) -> None:
     if len(db_key) != 32:
         raise ValueError(f"database is {len(db_key)} bytes long. It should be 32 bytes.")
     # path of the vault file
-    vault_path = Path(str_vault_path + ".vault")
+    if not check_filename(str_vault_path):
+        raise InvalidNameError
+    vault_path = Path(str_vault_path)
     
     if vault_path.exists() or vault_path.is_symlink():
         raise FileExistsError(f"Path already occupied: {vault_path}")

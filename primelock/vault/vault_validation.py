@@ -1,7 +1,7 @@
 from pathlib import Path
 import zipfile
 from sqlcipher3 import dbapi2
-from exceptions import DatabaseKeyError, IntegrityCheckError
+from primelock.exceptions import DatabaseKeyError, IntegrityCheckError
 
 def validate_vault(
         db_key: bytes, 
@@ -21,17 +21,15 @@ def validate_vault(
 
         # testing correct key
         db1.execute(f"""PRAGMA key = "x'{db_key.hex()}'" """)
-    finally:
-        db1.close()
 
-    try:
-        # SQLCipher's integrity check
-        if db1.execute("PRAGMA cipher_integrity_check").fetchall():
-            raise IntegrityCheckError
-
-        db1.execute('SELECT count(*) FROM "settings"').fetchone()
-    except dbapi2.DatabaseError: # type: ignore
-        raise DatabaseKeyError
+        try:
+            # SQLCipher's integrity check
+            if db1.execute("PRAGMA cipher_integrity_check").fetchall():
+                raise IntegrityCheckError
+    
+            db1.execute('SELECT count(*) FROM "settings"').fetchone()
+        except dbapi2.DatabaseError: # type: ignore
+            raise DatabaseKeyError
     finally:
         db1.close()
 
@@ -58,8 +56,8 @@ def validate_vault(
         finally:
             db2.close()
 
-from constants import VaultManifest, KDFType
-from exceptions import ManifestError
+from primelock.constants import VaultManifest, KDFType
+from primelock.exceptions import ManifestError
 
 def validate_manifest(manifest: VaultManifest) -> None:
     if not isinstance(manifest, dict):

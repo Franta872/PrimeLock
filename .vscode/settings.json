@@ -1,0 +1,20 @@
+{
+    "code-runner.executorMap": {
+        "python": "cd \"$workspaceRoot\" && python3 main.py #"
+    },
+    "code-runner.runInTerminal": true,
+    "code-runner.ignoreSelection": true,
+    "code-runner.saveAllFilesBeforeRun": true,
+    "code-runner.preserveFocus": true,
+    "cSpell.words": [
+        "columnspan",
+        "customtkinter",
+        "mustexist",
+        "padx",
+        "pady",
+        "primelock",
+        "textvariable",
+        "wraplength",
+        "zxcvbn"
+    ]
+}

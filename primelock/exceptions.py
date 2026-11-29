@@ -27,6 +27,10 @@ class FileNotFoundInDBError(DatabaseError):
     def __init__(self, message: str = "File was not found in the database"):
         super().__init__(message)
 
+class InvalidNameError(DatabaseError):
+    def __init__(self, message: str = "Invalid database name"):
+        super().__init__(message)
+
 
 class CryptographyError(VaultError):
     def __init__(self, message: str = "Error in cryptographic operation"):
