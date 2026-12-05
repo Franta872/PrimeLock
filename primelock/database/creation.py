@@ -3,9 +3,9 @@ from pathlib import Path
 import json
 import zipfile
 from tempfile import TemporaryDirectory
-from primelock.vault import vault_validation
+from primelock.database import validation
 import os
-from primelock.constants import VaultManifest, INVALID_CHARS
+from primelock.constants import VaultManifestType, INVALID_CHARS
 from primelock.exceptions import InvalidNameError
 
 def check_filename(name: str) -> bool:
@@ -16,13 +16,13 @@ def check_filename(name: str) -> bool:
         return False
     return True
 
-def create_vault(db_key: bytes, str_vault_path: str, manifest: VaultManifest) -> None:
+def create_vault(db_key: bytes, str_vault_path: str, manifest: VaultManifestType) -> None:
     if len(db_key) != 32:
         raise ValueError(f"database is {len(db_key)} bytes long. It should be 32 bytes.")
     # path of the vault file
-    if not check_filename(str_vault_path):
-        raise InvalidNameError
     vault_path = Path(str_vault_path)
+    if not check_filename(vault_path.name.removesuffix(".vault")):
+        raise InvalidNameError
     
     if vault_path.exists() or vault_path.is_symlink():
         raise FileExistsError(f"Path already occupied: {vault_path}")
@@ -63,7 +63,7 @@ def create_vault(db_key: bytes, str_vault_path: str, manifest: VaultManifest) ->
             zip.write(json_path.resolve(), arcname="manifest.json")
 
         # validation of created vault
-        vault_validation.validate_vault(db_key, temp_vault_file)
+        validation.validate_vault(db_key, temp_vault_file)
 
         os.link(temp_vault_file, vault_path)
 

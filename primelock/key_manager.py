@@ -1,5 +1,5 @@
-from primelock.constants import VaultManifest
-from primelock.vault.vault_validation import validate_manifest
+from primelock.constants import VaultManifestType
+from primelock.database.validation import validate_manifest
 from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives.hashes import SHA256
@@ -8,7 +8,7 @@ import base64
 import os
 
 class VaultSession:
-    def __init__(self, manifest: VaultManifest, password: str) -> None:
+    def __init__(self, manifest: VaultManifestType, password: str) -> None:
         validate_manifest(manifest)
 
         self.manifest = manifest
@@ -62,7 +62,7 @@ class VaultSession:
         return self.file_cipher.encrypt(file)
 
 
-def create_manifest(password: str) -> VaultManifest:
+def create_manifest(password: str) -> VaultManifestType:
     salt = base64.urlsafe_b64encode(os.urandom(32)).decode("ascii")
     n = 16384 # I'll edit this later
     r = 8

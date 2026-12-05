@@ -3,16 +3,15 @@ from tkinter import filedialog
 from pathlib import Path
 from primelock.constants import SIZES, FONTS, COLORS
 from zxcvbn import zxcvbn # password strength test
-from primelock.vault.vault_creation import create_vault, check_filename
+from primelock.database.creation import create_vault, check_filename
 from primelock.key_manager import create_manifest, VaultSession
 from primelock.exceptions import DatabaseError
 from tkinter import messagebox
 
 class NewVaultScreen(ctk.CTkFrame):
-    def __init__(self, master, app: ctk.CTk, **kwargs) -> None:
+    def __init__(self, master, **kwargs) -> None:
         super().__init__(master, fg_color=COLORS.background, **kwargs)
         self.grid_columnconfigure(0, weight=1)
-        self.app = app
 
         self.score: int = 0
         self.path: None | str = None
@@ -323,13 +322,13 @@ class NewVaultScreen(ctk.CTkFrame):
 
         # creating the vault
         manifest = create_manifest(self.password_var.get())
-        self.app.key_manager = VaultSession(manifest, self.password_var.get()) # type: ignore
+        key_manager = VaultSession(manifest, self.password_var.get()) # type: ignore
         try:
-            create_vault(self.app.key_manager.db_key, self.full_path, manifest) # type: ignore
+            create_vault(key_manager.db_key, self.full_path, manifest) # type: ignore
         except DatabaseError:
             messagebox.showerror(
                 title="Error!",
-                message="Error occurred when creating the vault.\nPlease try again.\n):"
+                message="Error occurred when creating the vault.\nPlease try again.\n):\n"
                 )
         except FileExistsError:
             messagebox.showerror(

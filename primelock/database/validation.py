@@ -44,10 +44,8 @@ def validate_vault(
             db2.execute("PRAGMA foreign_keys = ON")
             db2.execute("PRAGMA cipher_log_level = NONE")
             db2.execute(f"""PRAGMA key = "x'{invalid_key.hex()}'" """)
-        finally:
-            db2.close()
-        
-        try:
+
+
             db2.execute('SELECT count(*) FROM "settings"').fetchone()
         except dbapi2.DatabaseError: # type: ignore
             pass # this should happen
@@ -56,10 +54,10 @@ def validate_vault(
         finally:
             db2.close()
 
-from primelock.constants import VaultManifest, KDFType
+from primelock.constants import VaultManifestType, KDFType
 from primelock.exceptions import ManifestError
 
-def validate_manifest(manifest: VaultManifest) -> None:
+def validate_manifest(manifest: VaultManifestType) -> None:
     if not isinstance(manifest, dict):
         raise ManifestError
 
