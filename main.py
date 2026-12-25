@@ -2,7 +2,7 @@ import customtkinter as ctk
 from primelock.gui.welcome.welcome import WelcomePage
 from primelock.key_manager import VaultSession
 from primelock.database.session import DBSession
-from primelock.gui.explorer.explorer import Explorer
+from primelock.gui.explorer.explorer import ExplorerPage
 
 class App(ctk.CTk):
     def __init__(self) -> None:
@@ -34,7 +34,7 @@ class App(ctk.CTk):
 
     def open_explorer(self) -> None:
         self.welcome_page.grid_remove()
-        self.explorer_page = Explorer(self, self.db_manager)
+        self.explorer_page = ExplorerPage(self, self.db_manager)
         self.explorer_page.grid(row=0, column=0, sticky="nsew")
 
 

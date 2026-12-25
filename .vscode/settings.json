@@ -13,6 +13,7 @@
         "padx",
         "pady",
         "primelock",
+        "sqlcipher",
         "textvariable",
         "wraplength",
         "zxcvbn"

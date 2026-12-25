@@ -34,7 +34,7 @@ class Colors:
     border: str = "#344154"
 
     primary: str = "#579BFF"
-    primary_hover: str = "#397EE0"
+    primary_hover: str = "#2C6CC6"
 
     text: str = "#F1F5F9"
     text_muted: str = "#97A6BA"
@@ -59,9 +59,9 @@ class Sizes:
     secondary: int = 13
     small: int = 11
 
+
 COLORS = Colors()
 FONTS = Fonts()
 SIZES = Sizes()
-
 
 INVALID_CHARS = '<>:"/\\|?*'

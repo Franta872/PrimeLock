@@ -11,4 +11,3 @@ zip -r primelock.zip . -x \
     "*.zip" \
     "*.vault" \
     "LICENSE"
-
