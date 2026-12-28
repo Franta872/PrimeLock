@@ -3,7 +3,7 @@ from primelock.constants import COLORS, FONTS, SIZES
 from primelock.images import get_image
 from typing import Literal
 
-VAULT_ICON_SIZE: int = 15
+STATUS_ICON_SIZE: int = 15
 
 class VaultBar(ctk.CTkFrame):
     def __init__(self, master) -> None:
@@ -16,7 +16,7 @@ class VaultBar(ctk.CTkFrame):
 
         self.vault_icon = ctk.CTkLabel(
             self,
-            image=get_image("folder"),
+            image=get_image("folder"),  # type: ignore
             text=""
         )
         self.vault_icon.grid(row=0, column=0, padx=(10, 5), pady=10, sticky="w")
@@ -35,7 +35,7 @@ class VaultBar(ctk.CTkFrame):
 
         self.vault_status_icon = ctk.CTkLabel(
             self,
-            image=get_image("save_error_dot", width=VAULT_ICON_SIZE, height=VAULT_ICON_SIZE),
+            image=get_image("save_error_dot", width=STATUS_ICON_SIZE, height=STATUS_ICON_SIZE),  # type: ignore
             text=""
         )
         self.vault_status_icon.grid(row=0, column=2, padx=(10, 5), pady=10, sticky="w")
@@ -99,10 +99,10 @@ class VaultBar(ctk.CTkFrame):
     def change_vault_status(self, status: Literal["saved", "unsaved", "error"]) -> None:
         if status == "saved":
             self.vault_status_label.configure(text="All changes saved")
-            self.vault_status_icon.configure(image=get_image("saved_dot", width=VAULT_ICON_SIZE, height=VAULT_ICON_SIZE))
+            self.vault_status_icon.configure(image=get_image("saved_dot", width=STATUS_ICON_SIZE, height=STATUS_ICON_SIZE))
         elif status == "unsaved":
             self.vault_status_label.configure(text="Unsaved changes")
-            self.vault_status_icon.configure(image=get_image("unsaved_dot", width=VAULT_ICON_SIZE, height=VAULT_ICON_SIZE))
+            self.vault_status_icon.configure(image=get_image("unsaved_dot", width=STATUS_ICON_SIZE, height=STATUS_ICON_SIZE))
         else:  # status == "error"
             self.vault_status_label.configure(text="Failed to save")
-            self.vault_status_icon.configure(image=get_image("save_error_dot", width=VAULT_ICON_SIZE, height=VAULT_ICON_SIZE))
+            self.vault_status_icon.configure(image=get_image("save_error_dot", width=STATUS_ICON_SIZE, height=STATUS_ICON_SIZE))

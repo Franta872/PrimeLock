@@ -57,6 +57,7 @@ class PasswordWindow(ctk.CTkToplevel):
             fg_color=COLORS.primary,
             hover_color=COLORS.primary_hover,
             text_color=COLORS.text,
+            cursor="hand2",
             command=self.save
             )
         self.open_button.grid(row=2, column=0, padx=40, pady=10, sticky="ew")

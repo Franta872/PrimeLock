@@ -81,4 +81,30 @@ def validate_manifest(manifest: VaultManifestType) -> None:
        inner.get("r") <= 0 or \
        inner.get("p") <= 0:
         raise ManifestError
-       
+
+from primelock.constants import INVALID_CHARS, RESERVED_NAMES
+from primelock.exceptions import InvalidNameError
+def validate_item_name(name: str) -> None:
+    """Raise `InvalidNameError` if the item name is invalid."""
+
+    # check for ASCII control characters lower than 32
+    if any(ord(char) < 32 for char in name):
+        raise InvalidNameError("Remove ASCII control characters like NULL, tab or new line")
+
+    name = name.strip().upper()
+
+    if not name:
+        raise InvalidNameError("Name is empty")
+
+    name_alone = name.removesuffix("".join(Path(name).suffixes)).strip()
+
+    if name_alone.endswith("."):
+        raise InvalidNameError("Remove trailing dot")
+
+    if name_alone in RESERVED_NAMES:
+        raise InvalidNameError("This name is in list of reserved names")
+
+    for char in name:
+        for inv_char in INVALID_CHARS:
+            if char == inv_char:
+                raise InvalidNameError(f"Invalid character: {inv_char}")

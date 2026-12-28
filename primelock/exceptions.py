@@ -6,6 +6,9 @@ class VaultError(Exception):
     def __str__(self):
         return self.message
 
+class InvalidPathError(VaultError):
+    def __init__(self, message: str = "Path is invalid"):
+        super().__init__(message)
 
 class DatabaseError(VaultError):
     def __init__(self, message: str = "Error in database operation"):
@@ -27,8 +30,16 @@ class FileNotFoundInDBError(DatabaseError):
     def __init__(self, message: str = "File was not found in the database"):
         super().__init__(message)
 
+class InvalidIDError(DatabaseError):
+    def __init__(self, message: str = "File ID was not found in the database"):
+        super().__init__(message)
+
 class InvalidNameError(DatabaseError):
     def __init__(self, message: str = "Invalid database name"):
+        super().__init__(message)
+
+class DuplicateNameError(InvalidNameError):
+    def __init__(self, message: str = "This name already exists in the database"):
         super().__init__(message)
 
 

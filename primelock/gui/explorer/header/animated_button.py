@@ -30,7 +30,7 @@ class AnimatedButton(ctk.CTkButton):
         self.text = text
         self.image_name = image_name
         self.disabled = disabled
-        self.set_disability(self.disabled)
+        self.set_disabled(self.disabled)
 
         # AI helped me with this button length measuring
         text_width = Font.measure(
@@ -94,9 +94,9 @@ class AnimatedButton(ctk.CTkButton):
             and 0 <= y < self.winfo_height()
         )
 
-    def set_disability(self, disabled: bool | None = None) -> bool:
-        """Set disability of this button. If no argument is provided, disability will be switched. 
-        This method returns the new state of disability."""
+    def set_disabled(self, disabled: bool | None = None) -> bool:
+        """Set or toggle the button's disabled state. 
+        Return the new disabled state."""
         if disabled is None:
             self.disabled = not self.disabled
         else:
@@ -106,7 +106,8 @@ class AnimatedButton(ctk.CTkButton):
             if self.image_name is not None:
                 self.configure(image=get_image(self.image_name, half_opacity=True))
             self.configure(state="disabled")
-            self.configure(cursor="arrow")  # normal cursor
+            self.configure(cursor="circle")  # not allowed cursor
+            # normal cursor is named arrow
         else:
             if self.image_name is not None:
                 self.configure(image=get_image(self.image_name))

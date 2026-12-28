@@ -94,7 +94,7 @@ class WelcomePage(ctk.CTkFrame):
                 ]
             )
         # user closed the window
-        if not self.vault_file.strip():
+        if type(self.vault_file) is not str or not self.vault_file.strip():
             return
 
         self.open_password_window()

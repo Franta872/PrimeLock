@@ -7,6 +7,8 @@ from primelock.gui.explorer.table import FileTable
 from primelock.gui.explorer.header.vault_bar import VaultBar
 from primelock.gui.explorer.header.navigation_bar import NavigationBar
 from primelock.gui.explorer.header.command_bar import CommandBar
+from primelock.exceptions import InvalidPathError
+from tkinter import messagebox
 
 class ExplorerPage(ctk.CTkFrame):
     def __init__(self, master, db_manager: "DBSession", **kw) -> None:
@@ -34,3 +36,69 @@ class ExplorerPage(ctk.CTkFrame):
         #self.scrollbar.grid(row=0, column=1, padx=(0, 2), pady=6, sticky="ns")
         #self.table.configure(yscrollcommand=self.scrollbar.set)
 
+    def create_folder(self, name: str, parent_folder_id: int | None = None) -> None:
+        if parent_folder_id is None:
+            parent_folder_id = self.table.current_folder_id
+
+        self.db_manager.create_folder(name, parent_folder_id)
+        self.table.open_folder()
+
+    def create_file(self, name: str, parent_folder_id: int | None = None) -> None:
+        if parent_folder_id is None:
+            parent_folder_id = self.table.current_folder_id
+
+        self.db_manager.create_file(name, parent_folder_id)
+        self.table.open_folder()
+
+    def rename_item(self, new_name: str) -> None:
+        if self.table.selected_item is None:
+            return
+
+        self.db_manager.rename_item(
+            item_id=self.table.selected_item["id"],
+            item_type=self.table.selected_item["type"],
+            new_name=new_name
+        )
+        self.table.open_folder()
+
+    def delete_selected_item(self) -> None:
+        if self.table.selected_item is None:
+            return
+        
+        if not messagebox.askyesno(
+            title="Delete?",
+            message=f"Are you sure you want to delete this {self.table.selected_item.get("type")}?\n" +
+            f"{self.table.selected_item.get("name")}"
+        ):
+            return
+
+        self.db_manager.delete_item(
+            item_id=self.table.selected_item.get("id"),
+            item_type=self.table.selected_item.get("type")
+        )
+
+        self.table.open_folder()
+
+    def set_path(self) -> None:
+        self.after(10,
+            lambda: self.navigation_bar.path_entry.set(
+                self.db_manager.get_folder_path(
+                    self.table.current_folder_id
+                )
+            )
+        )
+
+    def get_path(self, _) -> None:
+        try:
+            path = self.db_manager.resolve_folder_path(
+                    self.navigation_bar.path_entry.get()
+                )
+        except InvalidPathError:
+            messagebox.showerror(
+                title="Invalid path",
+                message=f'Path you entered is invalid!'
+            )
+            self.table.open_folder()
+        else:
+            self.table.open_folder(path)
+    
