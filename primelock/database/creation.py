@@ -5,24 +5,14 @@ import zipfile
 from tempfile import TemporaryDirectory
 from primelock.database import validation
 import os
-from primelock.constants import VaultManifestType, INVALID_CHARS
-from primelock.exceptions import InvalidNameError
-
-def check_filename(name: str) -> bool:
-    name = name.strip()
-    if any(char in name for char in INVALID_CHARS) or \
-        not name or \
-        name in (".", ".."):
-        return False
-    return True
+from primelock.constants import VaultManifestType
 
 def create_vault(db_key: bytes, str_vault_path: str, manifest: VaultManifestType) -> None:
     if len(db_key) != 32:
         raise ValueError(f"database is {len(db_key)} bytes long. It should be 32 bytes.")
     # path of the vault file
     vault_path = Path(str_vault_path)
-    if not check_filename(vault_path.name.removesuffix(".vault")):
-        raise InvalidNameError
+    validation.validate_item_name(vault_path.name.removesuffix(".vault"))
     
     if vault_path.exists() or vault_path.is_symlink():
         raise FileExistsError(f"Path already occupied: {vault_path}")
@@ -32,18 +22,18 @@ def create_vault(db_key: bytes, str_vault_path: str, manifest: VaultManifestType
         prefix=".primelock-",
         suffix="-tmp"
     ) as temp:
-        temp_path = Path(temp)
+        temp_path = Path(temp).absolute()
 
         # creating database
         db_path = temp_path / "database.db"
-        db = dbapi2.connect(str(db_path.resolve())) # type: ignore
+        db = dbapi2.connect(str(db_path.resolve()))  # type: ignore
         db.execute(f"""PRAGMA key = "x'{db_key.hex()}'" """)
         db.execute("PRAGMA foreign_keys = ON")
         try:
             db.executescript(
                     (
                         Path(__file__).resolve().parent / "schema.sql"
-                        ).read_text(encoding="utf-8")
+                    ).read_text(encoding="utf-8")
                 )
         finally:
             db.close()
@@ -69,7 +59,7 @@ def create_vault(db_key: bytes, str_vault_path: str, manifest: VaultManifestType
 
 
 
-# this is only for testing and NO for real use
+# this is only for testing and NOT for real use
 if __name__ == "__main__":
     from sys import argv
-    create_vault(bytes(range(32)), argv[1], {"test": "(:"}) # type: ignore
+    create_vault(bytes(range(32)), argv[1], {"test": "(:"})  # type: ignore

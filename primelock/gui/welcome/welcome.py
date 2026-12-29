@@ -13,9 +13,9 @@ if TYPE_CHECKING:
     from main import App
 
 class WelcomePage(ctk.CTkFrame):
-    def __init__(self, master, app: "App", **kwargs) -> None:
+    def __init__(self, app: "App", **kwargs) -> None:
         super().__init__(
-            master, 
+            app, 
             fg_color=COLORS.background, 
             corner_radius=0,
             **kwargs
@@ -104,7 +104,7 @@ class WelcomePage(ctk.CTkFrame):
 
     def open_vault(self, password: str) -> None:
         try:
-            vault_managers = open_vault(password, self.vault_file) # type: ignore
+            vault_managers = open_vault(password, self.vault_file, self.app)
         except FileNotFoundError:
             messagebox.showerror(
                 title="Vault was not found",
@@ -139,6 +139,7 @@ class WelcomePage(ctk.CTkFrame):
         try:
             self.app.key_manager = vault_managers["vault_session"]
             self.app.db_manager = vault_managers["db_session"]
+            self.app.db_manager.original_vault_path = self.vault_file
         except KeyError:
             messagebox.showerror(
                 title="Error",

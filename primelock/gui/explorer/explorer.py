@@ -3,17 +3,20 @@ from primelock.constants import COLORS, FONTS, SIZES
 from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from primelock.database.session import DBSession
+    from main import App
 from primelock.gui.explorer.table import FileTable
 from primelock.gui.explorer.header.vault_bar import VaultBar
 from primelock.gui.explorer.header.navigation_bar import NavigationBar
 from primelock.gui.explorer.header.command_bar import CommandBar
 from primelock.exceptions import InvalidPathError
 from tkinter import messagebox
+from primelock.database.saving import save_vault
 
 class ExplorerPage(ctk.CTkFrame):
-    def __init__(self, master, db_manager: "DBSession", **kw) -> None:
+    def __init__(self, master: "App", db_manager: "DBSession", **kw) -> None:
         super().__init__(master, fg_color=COLORS.background, corner_radius=0, **kw)
         self.db_manager = db_manager
+        self.master: "App" = master
 
         self.grid_columnconfigure(0, weight=1)
 
@@ -101,4 +104,16 @@ class ExplorerPage(ctk.CTkFrame):
             self.table.open_folder()
         else:
             self.table.open_folder(path)
+
+    def save_vault(self) -> None:
+        try:
+            save_vault(self.master.key_manager.manifest, self.db_manager)  # type: ignore
+        except Exception:
+            self.master.vault_status = "error"
+            messagebox.showerror(
+                title="Error",
+                message="Unexpected error occurred!\nPlease try again later."
+            )
+        else:
+            self.master.vault_status = "saved"
     

@@ -14,9 +14,9 @@ def validate_vault(
             raise zipfile.BadZipFile
         zip.extractall(path_to_tmp_vault.parent)
 
+    # first db connection
+    db1 = dbapi2.connect(str(path_to_tmp_vault.resolve().parent / "database.db")) # type: ignore
     try:
-        # first db connection
-        db1 = dbapi2.connect(str(path_to_tmp_vault.resolve().parent / "database.db")) # type: ignore
         db1.execute("PRAGMA foreign_keys = ON")
 
         # testing correct key
@@ -39,8 +39,8 @@ def validate_vault(
         if db_key == (invalid_key := bytes(range(32))):
             invalid_key = bytes(range(31, -1, -1))
 
+        db2 = dbapi2.connect(str(path_to_tmp_vault.resolve().parent / "database.db")) # type: ignore
         try:
-            db2 = dbapi2.connect(str(path_to_tmp_vault.resolve().parent / "database.db")) # type: ignore
             db2.execute("PRAGMA foreign_keys = ON")
             db2.execute("PRAGMA cipher_log_level = NONE")
             db2.execute(f"""PRAGMA key = "x'{invalid_key.hex()}'" """)
@@ -58,6 +58,7 @@ from primelock.constants import VaultManifestType, KDFType
 from primelock.exceptions import ManifestError
 
 def validate_manifest(manifest: VaultManifestType) -> None:
+    """Raise `ManifestError` if the manifest is invalid."""
     if not isinstance(manifest, dict):
         raise ManifestError
 

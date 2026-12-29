@@ -3,9 +3,10 @@ from tkinter import filedialog
 from pathlib import Path
 from primelock.constants import SIZES, FONTS, COLORS
 from zxcvbn import zxcvbn # password strength test
-from primelock.database.creation import create_vault, check_filename
+from primelock.database.creation import create_vault
+from primelock.database.validation import validate_item_name
 from primelock.key_manager import create_manifest, VaultSession
-from primelock.exceptions import DatabaseError
+from primelock.exceptions import DatabaseError, InvalidNameError
 from tkinter import messagebox
 
 class NewVaultScreen(ctk.CTkFrame):
@@ -306,8 +307,10 @@ class NewVaultScreen(ctk.CTkFrame):
         errors = []
         if self.path is None:
             errors.append("Invalid path!")
-        if not check_filename(self.vault_name.get()):
-            errors.append("Invalid vault name!")
+        try:
+            validate_item_name(self.vault_name.get())
+        except InvalidNameError as error:
+            errors.append(str(error))
         if not self.password_var.get():
             errors.append("Invalid password!")
         if self.score <= 1 and self.password_var.get():

@@ -66,7 +66,8 @@ class VaultBar(ctk.CTkFrame):
             cursor="hand2",
             image=get_image("save"),
             compound="left",
-            corner_radius=10
+            corner_radius=10,
+            command=self.master.save_vault  # type: ignore
         )
         self.save_button.grid(row=0, column=4, padx=(10, 8), pady=10, sticky="e")
 
@@ -85,7 +86,8 @@ class VaultBar(ctk.CTkFrame):
             cursor="hand2",
             image=get_image("lock"),
             compound="left",
-            corner_radius=10
+            corner_radius=10,
+            command=lambda: self.master.master.on_close(True)  # type: ignore
         )
         self.lock_button.grid(row=0, column=5, padx=(8, 10), pady=10, sticky="e")
 

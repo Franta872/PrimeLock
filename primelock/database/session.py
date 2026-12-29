@@ -4,21 +4,25 @@ from typing import TYPE_CHECKING, Literal
 from primelock.database.validation import validate_item_name
 if TYPE_CHECKING:
     from tempfile import TemporaryDirectory
+    from main import App
 
 class DBSession:
-    def __init__(self, database_key: bytes, vault_path: str):
+    def __init__(self, database_key: bytes, vault_path: str, app: "App"):
         self.db_key = database_key
         self.path = vault_path
+        self.app = app
 
         self.db = dbapi2.connect(self.path) # type: ignore
         try:
             self.tmp_folder: TemporaryDirectory | None = None
+            self.original_vault_path: str | None = None
             
             self.db.execute(f"""PRAGMA key = "x'{self.db_key.hex()}'" """)
             self.db.execute("PRAGMA foreign_keys = ON")
+            self.db.execute("PRAGMA journal_mode = DELETE")
             self.db.execute("SELECT count(*) FROM sqlite_schema").fetchone()
 
-            # AI helped me do this
+            # AI helped me with this
             self.db.create_function(
                 "casefold",  # name
                 1,  # number of arguments
@@ -118,7 +122,7 @@ class DBSession:
         VALUES(?, ?)
         """, (name, parent_id)
         )
-        self.db.commit()
+        self.commit()
 
     def create_file(self, name: str, parent_id: int) -> None:
         validate_item_name(name)
@@ -139,7 +143,7 @@ class DBSession:
         VALUES(?, ?, ?, ?)
         """, (name, parent_id, 0, b"")
         )
-        self.db.commit()
+        self.commit()
 
     def get_parent(self, id: int, item_type: Literal["file", "directory"]) -> int | None:
         """Return folder's or file's `parent_id` or `None` if there is no parent or if the item doesn't exist."""
@@ -205,7 +209,7 @@ class DBSession:
             WHERE "id" = ?
             """, (item_id,))
 
-        self.db.commit()
+        self.commit()
 
     def rename_item(self, item_id: int, item_type: Literal["file", "directory"], new_name: str) -> None:
         validate_item_name(new_name)
@@ -228,7 +232,7 @@ class DBSession:
         else:  # type == "directory"
             if (parent_id := self.get_parent(item_id, "directory")) is None:
                 raise InvalidIDError
-            if self.is_name_occupied(new_name, parent_id):
+            if self.is_name_occupied(new_name, parent_id, "directory", item_id):
                 raise DuplicateNameError
 
             self.db.execute("""
@@ -237,7 +241,7 @@ class DBSession:
             WHERE "id" = ?
             """, (new_name, item_id))
 
-        self.db.commit()
+        self.commit()
 
     def get_folder_path(self, folder_id: int) -> str: 
         # TODO: retrieve name and ID together instead of two separate lists
@@ -282,9 +286,6 @@ class DBSession:
                 continue
             name_list.append(item)
 
-        # ["1", "2", "3"]
-        # [0, 1, 2, 3]
-
         id_list: list[int] = [0]  # [root]
         for i, item in enumerate(name_list):
             item_id: None | tuple[int] = self.db.execute("""
@@ -312,8 +313,12 @@ class DBSession:
         WHERE "id" = ?
         """, (data, size, file_id))
 
-        self.db.commit()
+        self.commit()
 
+    def commit(self) -> None:
+        self.db.commit()
+        if self.app.vault_status == "saved":
+            self.app.vault_status = "unsaved"
 
 # temporary test
 if __name__ == "__main__":
