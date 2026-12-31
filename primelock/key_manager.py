@@ -64,7 +64,7 @@ class VaultSession:
 
 def create_manifest(password: str) -> VaultManifestType:
     salt = base64.urlsafe_b64encode(os.urandom(32)).decode("ascii")
-    n = 16384 # I'll edit this later
+    n = 16384
     r = 8
     p = 1
     root_key = os.urandom(32)

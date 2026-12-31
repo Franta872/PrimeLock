@@ -66,6 +66,7 @@ class CommandBar(ctk.CTkFrame):
             height=50,
             text="Import",
             image_name="import",
+            command=self.master.import_file
         )
         self.import_button.grid(row=0, column=2, padx=10, pady=10, sticky="w")
         
@@ -81,6 +82,8 @@ class CommandBar(ctk.CTkFrame):
             height=50,
             text="Export",
             image_name="export",
+            disabled=True,
+            command=self.master.export
         )
         self.export_button.grid(row=0, column=3, padx=10, pady=10, sticky="w")
 
@@ -99,6 +102,8 @@ class CommandBar(ctk.CTkFrame):
             height=50,
             text="Copy",
             image_name="copy",
+            disabled=True,
+            command=lambda: self.master.set_clipboard("copy")
         )
         self.copy_button.grid(row=0, column=5, padx=10, pady=10, sticky="w")
 
@@ -114,6 +119,8 @@ class CommandBar(ctk.CTkFrame):
             height=50,
             text="Cut",
             image_name="cut",
+            disabled=True,
+            command=lambda: self.master.set_clipboard("cut")
         )
         self.cut_button.grid(row=0, column=6, padx=10, pady=10, sticky="w")
 
@@ -129,6 +136,7 @@ class CommandBar(ctk.CTkFrame):
             height=50,
             text="Paste",
             image_name="paste",
+            command=self.master.paste
         )
         self.paste_button.grid(row=0, column=7, padx=10, pady=10, sticky="w")
 
@@ -170,23 +178,23 @@ class CommandBar(ctk.CTkFrame):
         )
         self.delete_button.grid(row=0, column=10, padx=10, pady=10, sticky="w")
 
-        self.separator_3 = self._create_separator_widget()
-        self.separator_3.grid(row=0, column=11, pady=(0, 10), padx=2, sticky="e")
+        #self.separator_3 = self._create_separator_widget()
+        #self.separator_3.grid(row=0, column=11, pady=(0, 10), padx=2, sticky="e")
 
-        self.sort_button = AnimatedButton(
-            self,
-            fg_color=COLORS.surface,
-            hover_color=COLORS.border,
-            text_color=COLORS.text,
-            font=ctk.CTkFont(
-                family=FONTS.family,
-                size=SIZES.body,
-            ),
-            height=50,
-            text="Sort",
-            image_name="sort",
-        )
-        self.sort_button.grid(row=0, column=12, padx=10, pady=10, sticky="e")
+        #self.sort_button = AnimatedButton(
+        #    self,
+        #    fg_color=COLORS.surface,
+        #    hover_color=COLORS.border,
+        #    text_color=COLORS.text,
+        #    font=ctk.CTkFont(
+        #        family=FONTS.family,
+        #        size=SIZES.body,
+        #    ),
+        #    height=50,
+        #    text="Sort",
+        #    image_name="sort",
+        #)
+        #self.sort_button.grid(row=0, column=12, padx=10, pady=10, sticky="e")
 
 
     def _create_separator_widget(self):
@@ -216,8 +224,8 @@ class CommandBar(ctk.CTkFrame):
             rename=self.master.table.selected_item.get("name")
         )
 
-    def delete_button_set_disabled(self, *_) -> None:
-        self.delete_button.set_disabled(self.master.table.selected_item is None)
+    #def delete_button_set_disabled(self, *_) -> None:
+    #    self.delete_button.set_disabled(self.master.table.selected_item is None)
 
-    def rename_button_set_disabled(self, *_) -> None:
-        self.rename_button.set_disabled(self.master.table.selected_item is None)
+    #def rename_button_set_disabled(self, *_) -> None:
+    #    self.rename_button.set_disabled(self.master.table.selected_item is None)

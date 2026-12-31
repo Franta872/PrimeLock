@@ -13,7 +13,8 @@ class NavigationBar(ctk.CTkFrame):
             corner_radius=10
         )
         self.master: "ExplorerPage" = master
-        self.grid_columnconfigure(tuple(range(2, 12)), weight=1)
+        #self.grid_columnconfigure(tuple(range(2, 12)), weight=1)
+        self.grid_columnconfigure(tuple(range(2, 9)), weight=1)
 
         self.back_button = AnimatedButton(
             self,
@@ -63,17 +64,17 @@ class NavigationBar(ctk.CTkFrame):
         self.path_entry.grid(row=0, column=2, padx=10, pady=10, sticky="nsew", columnspan=8)
         self.path_entry.bind("<Return>", self.master.get_path)
 
-        self.search_entry = ctk.CTkEntry(
-            self, 
-            font=ctk.CTkFont(
-                size=SIZES.body,
-                family=FONTS.family
-            ),
-            fg_color=COLORS.background,
-            border_color=COLORS.border,
-            border_width=1,
-            corner_radius=10,
-            text_color=COLORS.text,
-            placeholder_text="search"
-        )
-        self.search_entry.grid(row=0, column=10, padx=10, pady=10, sticky="nsew", columnspan=2)
+        #self.search_entry = ctk.CTkEntry(
+        #    self, 
+        #    font=ctk.CTkFont(
+        #        size=SIZES.body,
+        #        family=FONTS.family
+        #    ),
+        #    fg_color=COLORS.background,
+        #    border_color=COLORS.border,
+        #    border_width=1,
+        #    corner_radius=10,
+        #    text_color=COLORS.text,
+        #    placeholder_text="search"
+        #)
+        #self.search_entry.grid(row=0, column=10, padx=10, pady=10, sticky="nsew", columnspan=2)

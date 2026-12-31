@@ -67,6 +67,7 @@ class VaultBar(ctk.CTkFrame):
             image=get_image("save"),
             compound="left",
             corner_radius=10,
+            state="disabled",
             command=self.master.save_vault  # type: ignore
         )
         self.save_button.grid(row=0, column=4, padx=(10, 8), pady=10, sticky="e")
@@ -102,9 +103,24 @@ class VaultBar(ctk.CTkFrame):
         if status == "saved":
             self.vault_status_label.configure(text="All changes saved")
             self.vault_status_icon.configure(image=get_image("saved_dot", width=STATUS_ICON_SIZE, height=STATUS_ICON_SIZE))
+            self.save_button.configure(
+                state="disabled", 
+                cursor="circle",
+                image=get_image("save", half_opacity=True)
+                )
         elif status == "unsaved":
             self.vault_status_label.configure(text="Unsaved changes")
             self.vault_status_icon.configure(image=get_image("unsaved_dot", width=STATUS_ICON_SIZE, height=STATUS_ICON_SIZE))
+            self.save_button.configure(
+                state="normal", 
+                cursor="hand2",
+                image=get_image("save")
+                )
         else:  # status == "error"
             self.vault_status_label.configure(text="Failed to save")
             self.vault_status_icon.configure(image=get_image("save_error_dot", width=STATUS_ICON_SIZE, height=STATUS_ICON_SIZE))
+            self.save_button.configure(
+                state="normal", 
+                cursor="hand2",
+                image=get_image("save")
+                )

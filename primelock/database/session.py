@@ -5,6 +5,8 @@ from primelock.database.validation import validate_item_name
 if TYPE_CHECKING:
     from tempfile import TemporaryDirectory
     from main import App
+from primelock.constants import DirectoryContentsType
+from pathlib import Path
 
 class DBSession:
     def __init__(self, database_key: bytes, vault_path: str, app: "App"):
@@ -44,7 +46,7 @@ class DBSession:
         self.create_folder("test5", 2)
         self.create_folder("test6", 5)
 
-    def get_contents(self, folder_id: int = 0) -> list[dict]:
+    def get_contents(self, folder_id: int = 0) -> list[DirectoryContentsType]:
         """returns all the files and attributes from folder"""
         folder_id_query: tuple[int] | None = self.db.execute('SELECT "id" FROM "folders" WHERE "id" = ?', (folder_id,)).fetchone()
         if folder_id_query is None:
@@ -88,7 +90,7 @@ class DBSession:
                         ).fetchall()
                     )
                 )
-            return contents
+            return contents  # type: ignore
         finally:
             self.db.row_factory = None
 
@@ -124,7 +126,7 @@ class DBSession:
         )
         self.commit()
 
-    def create_file(self, name: str, parent_id: int) -> None:
+    def create_file(self, name: str, parent_id: int, data: bytes = b"", size: int = 0) -> None:
         validate_item_name(name)
         name = name.strip()
 
@@ -141,7 +143,7 @@ class DBSession:
         INSERT INTO "files"
         ("name", "parent_id", "size", "data")
         VALUES(?, ?, ?, ?)
-        """, (name, parent_id, 0, b"")
+        """, (name, parent_id, size, data)
         )
         self.commit()
 
@@ -319,6 +321,77 @@ class DBSession:
         self.db.commit()
         if self.app.vault_status == "saved":
             self.app.vault_status = "unsaved"
+
+    def get_name(self, item_id: int, item_type: Literal["directory", "file"]) -> str:
+        if item_type == "directory":
+            item_name: tuple[str] | None = self.db.execute("""
+            SELECT "name" FROM "folders"
+            WHERE "id" = ?
+            """, (item_id,)).fetchone()
+        else:  # item_type == "file"
+            item_name: tuple[str] | None = self.db.execute("""
+            SELECT "name" FROM "files"
+            WHERE "id" = ?
+            """, (item_id,)).fetchone()
+
+        if item_name is None:
+            raise InvalidIDError
+        return item_name[0]
+
+    def exists(self, item_id: int, item_type: Literal["directory", "file"], throw_error: bool = True) -> None | bool:
+        """**`throw_error == True`**: exists -> `None`; doesn't exist -> raise `InvalidIDError`
+        **`throw_error == False`**: exists -> `True`; doesn't exist -> `False`"""
+        if item_type == "directory" and \
+        not self.db.execute('SELECT "id" FROM "folders" WHERE "id" = ?', (item_id,)).fetchone():
+            if throw_error: raise InvalidIDError
+            else: return False
+        if item_type == "file" and \
+        not self.db.execute('SELECT "id" FROM "files" WHERE "id" = ?', (item_id,)).fetchone():
+            if throw_error: raise InvalidIDError
+            else: return False
+        if throw_error: return None
+        else: return True
+
+    def copy_item(self, item_id: int, item_type: Literal["directory", "file"], destination_dir_id: int) -> int:
+        """Copy item to `destination_dir_id`. Folder will be copied without its contents. Return id of newly created item."""
+        self.exists(destination_dir_id, "directory")
+        self.exists(item_id, item_type)
+
+        parent_id = self.get_parent(item_id, item_type)
+        if parent_id is None: raise ValueError("root can't be copied")
+        name = Path(self.get_name(item_id, item_type))
+        stem = name.stem
+        suffix = Path(name).suffix
+        name = name.name
+        num = 1
+        while self.is_name_occupied(name, destination_dir_id):
+            name = f"{stem}{suffix}({num})" if item_type == "directory" else f"{stem}({num}){suffix}"
+            num += 1
+
+        cursor = self.db.cursor()
+
+        if item_type == "file":
+            cursor.execute("""
+            INSERT INTO "files" ("name", "size", "data", "created", "parent_id")
+            SELECT ? AS "name", "size", "data", "created", ? AS "parent_id" FROM "files"
+            WHERE "id" = ?
+            """, (name, destination_dir_id, item_id))
+            self.commit()
+            if (new_id := cursor.lastrowid) is None:
+                raise DatabaseError
+            return new_id
+        else:  # item_type == "directory"
+            cursor.execute("""
+            INSERT INTO "folders" ("name", "created", "parent_id")
+            SELECT ? AS "name", "created", ? AS "parent_id" FROM "folders"
+            WHERE "id" = ?
+            """, (name, destination_dir_id, item_id))
+            self.commit()
+            if (new_id := cursor.lastrowid) is None:
+                raise DatabaseError
+            return new_id
+
+
 
 # temporary test
 if __name__ == "__main__":

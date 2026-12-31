@@ -205,5 +205,8 @@ class FileTable(ttk.Treeview):
                     type="directory" if focus_id[0] == "D" else "file",
                     name=self.item(focus_id, "text").strip()
                 )
-        self.master.master.command_bar.delete_button_set_disabled()  # type: ignore
-        self.master.master.command_bar.rename_button_set_disabled()  # type: ignore
+        self.master.master.command_bar.delete_button.set_disabled(self.selected_item is None)  # type: ignore
+        self.master.master.command_bar.rename_button.set_disabled(self.selected_item is None)  # type: ignore
+        self.master.master.command_bar.export_button.set_disabled(self.selected_item is None)  # type: ignore
+        self.master.master.command_bar.copy_button.set_disabled(self.selected_item is None)  # type: ignore
+        self.master.master.command_bar.cut_button.set_disabled(self.selected_item is None)  # type: ignore

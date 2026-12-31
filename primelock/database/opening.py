@@ -15,8 +15,8 @@ def open_vault(password: str, vault_path_str: str, app: "App") -> VaultOpeningTy
     vault_path = Path(vault_path_str)
     if not vault_path.exists():
         raise FileNotFoundError
-    if vault_path.is_dir():
-        raise IsADirectoryError
+    if not vault_path.is_file():
+        raise FileNotFoundError("Path is not a file")
     if not os.access(vault_path, os.R_OK):
         raise PermissionError("Insufficient permissions for reading")
 
@@ -27,13 +27,13 @@ def open_vault(password: str, vault_path_str: str, app: "App") -> VaultOpeningTy
         delete=False
     )
     try:
-        with zipfile.ZipFile(vault_path) as zip:
-            if (error_file := zip.testzip()) is not None:
+        with zipfile.ZipFile(vault_path) as archive:
+            if (error_file := archive.testzip()) is not None:
                 raise zipfile.BadZipFile(f"{error_file} could not be read")
-            filelist = zip.filelist
+            filelist = archive.filelist
             if {file.filename for file in filelist} != {"manifest.json", "database.db"}:
                 raise VaultError("Invalid files in the vault file")
-            zip.extractall(tmp.name)
+            archive.extractall(tmp.name)
 
         tmp_manifest_path = (Path(tmp.name) / "manifest.json").absolute()
         manifest_str = tmp_manifest_path.read_text("utf-8")
